@@ -1,0 +1,13 @@
+{% extends('layout.twig') %}
+{% block content %}
+    <h1>Добро пожаловать в наш магазин</h1>
+    <p>Товары</p>
+    {% for coffe in coffee %}
+        <div>
+            <p>{{ coffe.title}}</p>
+            <p>{{ coffe.description}}</p>
+            <p>{{ coffe.content}}</p>
+            <p>{{ coffe.category}}</p>
+        </div>
+    {% endfor %}
+{% endblock %}

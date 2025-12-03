@@ -1,0 +1,81 @@
+<?php
+require_once 'config.php';
+require_once 'functions.php';
+
+// Обработка действий с корзиной
+if (isset($_GET['action'])) {
+    if ($_GET['action'] == 'add' && isset($_POST['product_id'])) {
+        addToCart($_POST['product_id'], $_POST['quantity'] ?? 1);
+    } elseif ($_GET['action'] == 'remove' && isset($_GET['id'])) {
+        removeFromCart($_GET['id']);
+    } elseif ($_GET['action'] == 'clear') {
+        $_SESSION['cart'] = [];
+    }
+    header('Location: cart.php');
+    exit;
+}
+
+$cart_items = getCartItems($conn);
+$cart_total = getCartTotal($conn);
+?>
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Корзина - Мини Магазин</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header>
+    <h1>Корзина покупок</h1>
+    <nav>
+        <a href="index.php">Главная</a>
+        <a href="cart.php">Корзина (<?php echo count($_SESSION['cart']); ?>)</a>
+    </nav>
+</header>
+
+<main class="cart">
+    <?php if (empty($cart_items)): ?>
+    <p>Ваша корзина пуста</p>
+    <?php else: ?>
+    <table>
+        <thead>
+        <tr>
+            <th>Товар</th>
+            <th>Цена</th>
+            <th>Количество</th>
+            <th>Сумма</th>
+            <th>Действия</th>
+        </tr>
+        </thead>
+        <tbody>
+        <?php foreach ($cart_items as $item): ?>
+        <tr>
+            <td><?php echo $item['name']; ?></td>
+            <td><?php echo $item['price']; ?> руб.</td>
+            <td><?php echo $item['quantity']; ?></td>
+            <td><?php echo $item['subtotal']; ?> руб.</td>
+            <td>
+                <a href="cart.php?action=remove&id=<?php echo $item['id']; ?>">Удалить</a>
+            </td>
+        </tr>
+        <?php endforeach; ?>
+        </tbody>
+        <tfoot>
+        <tr>
+            <td colspan="3">Итого:</td>
+            <td colspan="2"><?php echo $cart_total; ?> руб.</td>
+        </tr>
+        </tfoot>
+    </table>
+
+    <div class="cart-actions">
+        <a href="cart.php?action=clear" class="btn">Очистить корзину</a>
+        <a href="checkout.php" class="btn btn-primary">Оформить заказ</a>
+    </div>
+    <?php endif; ?>
+
+    <a href="index.php" class="btn">Продолжить покупки</a>
+</main>
+</body>
+</html>

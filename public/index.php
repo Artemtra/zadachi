@@ -1,0 +1,44 @@
+<?php
+declare(strict_types=1);
+session_start();
+
+use Dotenv\Dotenv;
+use Whoops\Handler\PrettyPageHandler;
+use Whoops\Run;
+
+require '../vendor/autoload.php';
+
+ini_set('display_errors', 1);
+ini_set('display_startup_errors', 1);
+error_reporting(E_ALL);
+$whoops = new Run;
+$whoops->pushHandler(new PrettyPageHandler);
+$whoops->register();
+
+$dotenv = Dotenv::createImmutable(dirname(__DIR__)); // dirname(__DIR__) указывает на корень проекта
+$dotenv->load();
+
+require_once '../config/setting.php';
+
+$router   = require (ROOT_PATH.'/src/bootstrap.php');
+
+
+
+$request = Laminas\Diactoros\ServerRequestFactory::fromGlobals(
+    $_SERVER, $_GET, $_POST, $_COOKIE, $_FILES
+);
+
+$router->map('GET', '/', 'App\Controllers\FrontController::index');
+$router->get('/post/{id}', 'App\Controllers\FrontController::showPost');
+
+$router->get('/login', 'App\Controllers\AuthController::showLoginForm');
+$router->post('/login', 'App\Controllers\AuthController::login');
+$router->get('/logout', 'App\Controllers\AuthController::logout');
+
+$router->map('GET', '/admin', 'App\Controllers\AdminController::index');
+
+
+$response = $router->dispatch($request);
+
+// send the response to the browser
+(new Laminas\HttpHandlerRunner\Emitter\SapiEmitter)->emit($response);
